@@ -1,0 +1,154 @@
+@import "tailwindcss";
+
+/* ==========================================================
+   PALETTE – 60 / 30 / 10
+   60%  snow     white page ground
+   30%  lake     deep Mansarovar blue, with glacier as its light tint
+   10%  glow     sunrise on Kailash: buttons, active states, one band
+   Everything else is mixed from these four.
+   ========================================================== */
+:root {
+  --snow: #ffffff;
+  --lake: #06304a;
+  --glacier: #a6ddf2;
+  --glow: #ff6b47;
+
+  --ink: var(--lake);
+  --body: color-mix(in srgb, var(--lake) 80%, var(--snow));
+  --line: color-mix(in srgb, var(--lake) 16%, var(--snow));
+  --mist: color-mix(in srgb, var(--glacier) 20%, var(--snow));
+  --on-lake: color-mix(in srgb, var(--glacier) 45%, var(--snow));
+  --line-lake: color-mix(in srgb, var(--glacier) 26%, transparent);
+
+  --font: "Archivo", "Segoe UI", system-ui, sans-serif;
+  --pad: max(clamp(20px, 5vw, 80px), calc((100vw - 1400px) / 2));
+  --gap-y: clamp(72px, 9vw, 144px);
+  --radius: 20px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  font-family: var(--font);
+  color: var(--body);
+  background: var(--snow);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  min-width: 320px;
+  background: var(--snow);
+  font-size: 1.0625rem;
+  line-height: 1.65;
+}
+h1, h2, h3, h4 {
+  margin: 0;
+  color: var(--ink);
+  font-weight: 600;
+  font-stretch: 116%;
+  letter-spacing: -0.025em;
+  line-height: 1.06;
+  text-wrap: balance;
+}
+p { text-wrap: pretty; }
+a { color: inherit; text-decoration: none; }
+button { cursor: pointer; font: inherit; color: inherit; }
+button, a { -webkit-tap-highlight-color: transparent; }
+::selection { background: var(--glow); color: var(--lake); }
+:focus-visible { outline: 3px solid var(--glow); outline-offset: 4px; border-radius: 6px; }
+
+/* ---------- Buttons ----------
+   --mx / --my / --tx / --ty come from useHoverEffects */
+.btn {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 54px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: 999px;
+  font-size: 1rem;
+  font-weight: 600;
+  font-stretch: 106%;
+  white-space: nowrap;
+  color: var(--lake);
+  background: var(--glow);
+  transform: translate(var(--tx, 0), var(--ty, 0));
+  transition: transform 0.35s var(--ease), color 0.35s, box-shadow 0.35s;
+}
+.btn::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: var(--mx, 50%);
+  top: var(--my, 50%);
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: var(--fill, var(--snow));
+  transform: scale(0);
+  transition: transform 0.6s var(--ease);
+}
+.btn svg { flex: none; transition: transform 0.35s var(--ease); }
+.btn:active { transform: translate(var(--tx, 0), var(--ty, 0)) scale(0.97); }
+.btn--lake { background: var(--lake); color: var(--snow); --fill: var(--glow); }
+.btn--ghost { background: transparent; box-shadow: inset 0 0 0 1.5px currentColor; color: var(--lake); --fill: var(--lake); }
+.btn--ghost-light { background: rgb(6 48 74 / 0.35); box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.7); color: var(--snow); }
+@media (hover: hover) {
+  .btn:hover::before { transform: scale(420); }
+  .btn:hover svg { transform: translateX(5px); }
+  .btn--lake:hover, .btn--ghost-light:hover { color: var(--lake); }
+  .btn--ghost:hover { color: var(--snow); }
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  font-weight: 600;
+  color: var(--ink);
+  background: linear-gradient(var(--glow), var(--glow)) 0 calc(100% - 6px) / 100% 2px no-repeat;
+  transition: background-size 0.4s var(--ease), gap 0.4s var(--ease);
+}
+.link:hover { background-size: 35% 2px; gap: 16px; }
+
+/* ---------- 3D tilt ---------- */
+.tilt {
+  position: relative;
+  transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.5s var(--ease);
+}
+.tilt::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgb(255 255 255 / 0.28), transparent 65%);
+  transition: opacity 0.4s;
+}
+@media (hover: hover) { .tilt:hover::after { opacity: 1; } }
+
+/* ---------- Route change ---------- */
+.route-wipe {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: var(--lake);
+  transform-origin: 50% 0;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation: none !important; }
+  .tilt, .btn { transform: none; }
+}
